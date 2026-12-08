@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:rvbench:job-report:1.0.0",
   "title": "rvbench JobReport (L2 report)",
-  "description": "面向人类工程师与 AI Agent 的结构化分析报告，成败皆有。体量目标是 5–30 KiB：MCP 一次调用即可定位问题。L2 只投影 L1 的权威统计（统一 median，不另起 p50）；带 quirk 的硬件指标不得触发生成通用的瓶颈告警。",
+  "description": "面向人类工程师与 AI Agent 的结构化分析报告，成败皆有。体量目标是 5–30 KiB：MCP 一次调用即可定位问题。L2 只投影 L1 的权威统计（统一 median，不另起 p50）；status 不是 ok 的硬件指标不得触发生成通用的瓶颈告警。",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "job_id", "attempt_id", "stage", "outcome", "summary"],
@@ -185,7 +185,7 @@
         "bottleneck_hints": {
           "type": "array",
           "maxItems": 3,
-          "description": "由已校验的 L1 分簇 hw_summary 按确定性规则生成，每条必须标明 cluster；status!=ok 或带 quirk 的指标不得据此触发告警。",
+          "description": "由已校验的 L1 分簇 hw_summary 按确定性规则生成，每条必须标明 cluster；status 不是 ok（unsupported / unavailable / insufficient）的指标不得据此触发告警。",
           "items": {
             "type": "object",
             "additionalProperties": false,

@@ -75,7 +75,7 @@ def main() -> int:
         ("by_cluster", "hw_summary 必须分簇"),
         ("unavailable", "缺席协议必须含 unavailable"),
         ("unsupported", "缺席协议必须含 unsupported"),
-        ("quirk", "PMU 元信息必须带 quirk"),
+        ("insufficient", "缺席协议必须含 insufficient（读数不足以支撑派生）"),
         ("measure_pure", "phase_timings_s 必须拆出 measure_pure"),
         ("observe_log_trace", "phase_timings_s 必须拆出 observe_log_trace"),
     ]:

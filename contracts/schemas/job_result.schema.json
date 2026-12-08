@@ -282,16 +282,14 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["status", "value", "reason"],
-      "description": "字段级缺席协议：status=ok 才允许 value 非 null；unavailable/unsupported 必须把 value 置 null 并给 reason。",
+      "description": "字段级缺席协议：只有 status=ok 才允许 value 非 null。其余三态都必须把 value 置 null 并给 reason：unsupported=硬件没有这个计数器；unavailable=本次没采到（perf 缺失/权限/超预算）；insufficient=计数器存在且读到了，但不足以支撑这个派生值（分母为 0、计数器在该簇恒为 0、样本轮数不足）。三者都不得用 0 冒充。",
       "properties": {
-        "status": { "enum": ["ok", "unavailable", "unsupported"] },
-        "value": { "type": ["number", "null"] },
-        "reason": { "type": ["string", "null"] },
-        "quirk": {
-          "type": ["string", "null"],
-          "description": "机器可读的坑点码，如 always_zero_on_a100 / semantic_inverted / non_standard_counting。带 quirk 的指标严禁触发通用阈值告警。"
+        "status": {
+          "enum": ["ok", "unavailable", "unsupported", "insufficient"],
+          "description": "ok=可按通用阈值判读；其余三态一律 value=null。"
         },
-        "semantic_note": { "type": ["string", "null"] }
+        "value": { "type": ["number", "null"] },
+        "reason": { "type": ["string", "null"] }
       },
       "allOf": [
         {
@@ -300,7 +298,9 @@
         },
         {
           "if": {
-            "properties": { "status": { "enum": ["unavailable", "unsupported"] } },
+            "properties": {
+              "status": { "enum": ["unavailable", "unsupported", "insufficient"] }
+            },
             "required": ["status"]
           },
           "then": { "properties": { "value": { "type": "null" } } }

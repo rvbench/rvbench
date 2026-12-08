@@ -74,14 +74,17 @@
             "l1d_miss_rate": {
               "status": "ok",
               "value": 0.031,
-              "reason": null,
-              "quirk": "non_standard_counting",
-              "semantic_note": "A100 L1D miss 口径与 X100 不同"
+              "reason": null
             },
             "stall_ratio": {
               "status": "unsupported",
               "value": null,
               "reason": "event_not_supported"
+            },
+            "ipc": {
+              "status": "insufficient",
+              "value": null,
+              "reason": "cycles_zero_on_this_cluster"
             }
           }
         }

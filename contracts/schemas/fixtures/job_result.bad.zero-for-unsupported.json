@@ -1,0 +1,63 @@
+{
+  "schema_version": "rvbench-result/1.0",
+  "job_id": "0193a8c4-1111-7000-8000-000000000001",
+  "attempt_id": "0193a8c4-2222-7000-8000-000000000002",
+  "attempt_seq": 1,
+  "lineage": { "parent_job_id": null, "replayed_from": null, "replay_mode": null, "suite_run_id": null },
+  "verdict": {
+    "state": "done",
+    "failure_stage": null,
+    "failure_code": null,
+    "formal": true,
+    "leaderboard_eligible": true,
+    "ineligible_reasons": []
+  },
+  "replay_spec": {
+    "request_sha256": "",
+    "source": { "sha256": "", "size_bytes": 96, "source_kind": "triton", "entry": "candidate" },
+    "workload": { "op": "add", "shape": [1048576], "dtype": "float32", "seed": 42, "redacted": false },
+    "execution": { "kind": "performance", "warmup": 3, "repetitions": 5, "timeout_secs": 600 }
+  },
+  "environment_fingerprint": {
+    "backend": "k3",
+    "board_id": "K3-1-32G",
+    "worker_id": "rvbench-worker-k3-1",
+    "instance_id": "0193a8c4-3333-7000-8000-000000000003",
+    "runtime": { "id": "triton", "version": "0.3.1" }
+  },
+  "metrics": {
+    "correct": true,
+    "candidate_ms": { "median": 1.842, "samples": [1.84] },
+    "reference_ms": null,
+    "phase_timings_s": {
+      "queue_wait": 0.1,
+      "build": 0.3,
+      "smoke": 4.1,
+      "measure_pure": 3.8,
+      "observe_log_trace": 6.4
+    },
+    "hw_summary": {
+      "captured": true,
+      "primary_cluster": "A100",
+      "stability_thresholds": { "warning_cv": 0.05, "unstable_cv": 0.1 },
+      "by_cluster": {
+        "A100": {
+          "core_arch": "A100",
+          "cpus": "8-15",
+          "physical_clusters": [{ "id": "A100-0", "cpus": "8-11" }],
+          "stability": "stable",
+          "metrics": {
+            "stall_ratio": { "status": "unsupported", "value": 0.0, "reason": "event_not_supported" }
+          }
+        }
+      }
+    }
+  },
+  "refs": {
+    "report_available": true,
+    "log_stages": ["build"],
+    "trace_recorded_on_worker": true,
+    "trace_profile": "pmu"
+  },
+  "timestamps": { "submitted_at": "2026-12-08T08:00:00Z", "started_at": null, "finished_at": null }
+}

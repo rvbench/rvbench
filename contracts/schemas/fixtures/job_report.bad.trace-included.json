@@ -1,0 +1,20 @@
+{
+  "schema_version": "rvbench-report/1.0",
+  "job_id": "0193a8c4-1111-7000-8000-000000000001",
+  "attempt_id": "0193a8c4-2222-7000-8000-000000000002",
+  "stage": "measure",
+  "outcome": "failed",
+  "summary": "Correctness failed on 128/1048576 elements (0.012%).",
+  "error": {
+    "code": "correctness_mismatch",
+    "retryable": false,
+    "message": "max_abs_error=0.042",
+    "location": { "file": "candidate.py", "line": 42 },
+    "hint": "Check the boundary mask on the last tile along dim 1."
+  },
+  "performance": {
+    "measured": true,
+    "candidate_ms": { "median": 1.842 },
+    "trace_included": true
+  }
+}

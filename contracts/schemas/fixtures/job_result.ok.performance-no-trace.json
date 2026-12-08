@@ -1,0 +1,117 @@
+{
+  "schema_version": "rvbench-result/1.0",
+  "job_id": "0193a8c4-1111-7000-8000-000000000001",
+  "attempt_id": "0193a8c4-2222-7000-8000-000000000002",
+  "attempt_seq": 1,
+  "lineage": {
+    "parent_job_id": null,
+    "replayed_from": null,
+    "replay_mode": null,
+    "suite_run_id": null
+  },
+  "verdict": {
+    "state": "done",
+    "failure_stage": null,
+    "failure_code": null,
+    "formal": true,
+    "leaderboard_eligible": true,
+    "ineligible_reasons": []
+  },
+  "replay_spec": {
+    "request_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "source": {
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size_bytes": 96,
+      "source_kind": "triton",
+      "entry": "candidate"
+    },
+    "workload": {
+      "op": "add",
+      "shape": [1048576],
+      "dtype": "float32",
+      "seed": 42,
+      "suite": "nano",
+      "case": "add_1m_f32",
+      "redacted": false
+    },
+    "execution": {
+      "kind": "performance",
+      "warmup": 3,
+      "repetitions": 5,
+      "timeout_secs": 600,
+      "requested_threads": 8,
+      "granted_threads": 8,
+      "roi_trace": false
+    }
+  },
+  "environment_fingerprint": {
+    "backend": "k3",
+    "board_id": "K3-1-32G",
+    "worker_id": "rvbench-worker-k3-1",
+    "instance_id": "0193a8c4-3333-7000-8000-000000000003",
+    "context": "a100",
+    "kernel": "6.18.3-generic",
+    "runtime": { "id": "triton", "version": "0.3.1", "status": "dev" },
+    "env_id": "py314-triton-b0#89964314",
+    "harness_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "toolchain_fingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+    "timing_profile": "call.median.exclude_prep.v1",
+    "hw_spec": "hw/2",
+    "hw_privilege": "root",
+    "hw_roi_gated": false,
+    "execution_backend": "silicon",
+    "soc": "spacemit-k3",
+    "isa": "rv64gcv",
+    "vlen_bits": 256,
+    "cpufreq_governor": "performance"
+  },
+  "metrics": {
+    "correct": true,
+    "atol": 0.00001,
+    "rtol": 0.0001,
+    "max_abs_error": 0.0,
+    "max_rel_error": 0.0,
+    "output_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "checksum": null,
+    "candidate_ms": {
+      "median": 1.842,
+      "min": 1.83,
+      "max": 1.91,
+      "mean": 1.85,
+      "p95": 1.9,
+      "cv": 0.014,
+      "samples": [1.84, 1.85, 1.83, 1.91, 1.86]
+    },
+    "reference_ms": null,
+    "speedup": null,
+    "phase_timings_s": {
+      "queue_wait": 0.12,
+      "build": 0.35,
+      "smoke": 4.1,
+      "measure_pure": 3.8,
+      "observe_log_trace": 6.4
+    },
+    "hw_summary": {
+      "captured": false,
+      "primary_cluster": "A100",
+      "stability_thresholds": { "warning_cv": 0.05, "unstable_cv": 0.1 },
+      "roi_gated": null,
+      "roi_window_ms": null,
+      "privilege": null,
+      "degradation_reason": "trace_disabled",
+      "by_cluster": {}
+    }
+  },
+  "refs": {
+    "report_available": true,
+    "log_stages": ["build", "smoke", "measure", "observe"],
+    "trace_recorded_on_worker": false,
+    "trace_profile": "none",
+    "compile_manifest_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "timestamps": {
+    "submitted_at": "2026-12-08T08:00:00Z",
+    "started_at": "2026-12-08T08:00:01Z",
+    "finished_at": "2026-12-08T08:00:21Z"
+  }
+}

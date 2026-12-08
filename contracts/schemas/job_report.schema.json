@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rvbench:job-report:1.0.0",
+  "title": "rvbench JobReport (L2 report)",
+  "description": "面向人类工程师与 AI Agent 的结构化分析报告，成败皆有。体量目标是 5–30 KiB：MCP 一次调用即可定位问题。L2 只投影 L1 的权威统计（统一 median，不另起 p50）；带 quirk 的硬件指标不得触发生成通用的瓶颈告警。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "job_id", "attempt_id", "stage", "outcome", "summary"],
+  "properties": {
+    "schema_version": { "const": "rvbench-report/1.0" },
+    "job_id": { "type": "string", "format": "uuid" },
+    "attempt_id": { "type": "string", "format": "uuid" },
+    "stage": { "enum": ["build", "validate", "smoke", "measure", "observe", "done"] },
+    "outcome": {
+      "enum": ["passed", "failed", "timeout", "oom", "rejected", "canceled"]
+    },
+    "summary": { "type": "string", "maxLength": 2000 },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "retryable", "message"],
+      "properties": {
+        "code": {
+          "enum": [
+            "correctness_mismatch",
+            "compile_error",
+            "static_check_failed",
+            "runtime_exception",
+            "oom",
+            "timeout",
+            "grid_limit_exceeded",
+            "protocol_mismatch",
+            "internal"
+          ]
+        },
+        "retryable": { "type": "boolean" },
+        "message": {
+          "type": "string",
+          "maxLength": 8000,
+          "description": "完整保留的 BuildError.message 或异常消息；provider 不允许截断丢弃。"
+        },
+        "location": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["file", "line"],
+          "properties": {
+            "file": { "type": "string" },
+            "line": { "type": "integer", "minimum": 1 },
+            "col": { "type": ["integer", "null"], "minimum": 1 }
+          }
+        },
+        "hint": { "type": ["string", "null"], "maxLength": 2000 }
+      }
+    },
+    "compilation": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["deferred", "build_ms"],
+      "properties": {
+        "deferred": { "type": "boolean" },
+        "compiler": { "type": ["string", "null"] },
+        "flags": { "type": "array", "items": { "type": "string" } },
+        "build_ms": { "type": "number", "minimum": 0 },
+        "jit_compile_ms": { "type": ["number", "null"], "minimum": 0 },
+        "jit_cache_hit": {
+          "type": ["boolean", "null"],
+          "description": "JIT 缓存命中，与 data_cache_policy（数据缓存冷热）是两件事。"
+        },
+        "warnings_count": { "type": ["integer", "null"], "minimum": 0 },
+        "top_diagnostics": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["severity", "message"],
+            "properties": {
+              "severity": { "enum": ["error", "warning", "note"] },
+              "file": { "type": ["string", "null"] },
+              "line": { "type": ["integer", "null"], "minimum": 1 },
+              "message": { "type": "string", "maxLength": 1000 }
+            }
+          }
+        },
+        "optimization_hints": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string", "maxLength": 500 }
+        }
+      }
+    },
+    "correctness": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["checked", "passed"],
+      "properties": {
+        "checked": { "type": "boolean" },
+        "passed": { "type": ["boolean", "null"] },
+        "atol": { "type": ["number", "null"], "minimum": 0 },
+        "rtol": { "type": ["number", "null"], "minimum": 0 },
+        "total_elements": { "type": ["integer", "null"], "minimum": 0 },
+        "mismatch_count": { "type": ["integer", "null"], "minimum": 0 },
+        "mismatch_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "nan_count": { "type": ["integer", "null"], "minimum": 0 },
+        "inf_count": { "type": ["integer", "null"], "minimum": 0 },
+        "max_abs_error": { "type": ["number", "null"], "minimum": 0 },
+        "max_rel_error": { "type": ["number", "null"], "minimum": 0 },
+        "worst_samples": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "按 abs_err 降序的 top-8。隐藏用例（redacted）必须清空本字段。",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["index", "candidate", "reference", "abs_err"],
+            "properties": {
+              "index": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 6,
+                "items": { "type": "integer", "minimum": 0 }
+              },
+              "candidate": { "type": "number" },
+              "reference": { "type": "number" },
+              "abs_err": { "type": "number", "minimum": 0 },
+              "rel_err": { "type": ["number", "null"], "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "performance": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["measured"],
+      "properties": {
+        "measured": { "type": "boolean" },
+        "candidate_ms": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["median"],
+          "properties": {
+            "min": { "type": ["number", "null"] },
+            "median": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+            "p95": { "type": ["number", "null"] },
+            "max": { "type": ["number", "null"] },
+            "mean": { "type": ["number", "null"] },
+            "cv": { "type": ["number", "null"], "minimum": 0 }
+          }
+        },
+        "reference_ms": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["median"],
+          "properties": {
+            "reference": { "type": ["string", "null"] },
+            "median": { "type": ["number", "null"], "exclusiveMinimum": 0 }
+          }
+        },
+        "speedup": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "stability": {
+          "type": ["string", "null"],
+          "enum": ["stable", "warning", "unstable", null]
+        },
+        "stability_thresholds": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["warning_cv", "unstable_cv"],
+          "properties": {
+            "warning_cv": { "type": "number", "minimum": 0 },
+            "unstable_cv": { "type": "number", "minimum": 0 }
+          }
+        },
+        "runtime_breakdown_ms": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["import_ms", "jit_compile_ms", "warmup_ms", "measure_wall_ms"],
+          "properties": {
+            "import_ms": { "type": "number", "minimum": 0 },
+            "jit_compile_ms": { "type": "number", "minimum": 0 },
+            "warmup_ms": { "type": "number", "minimum": 0 },
+            "measure_wall_ms": { "type": "number", "minimum": 0 }
+          }
+        },
+        "bottleneck_hints": {
+          "type": "array",
+          "maxItems": 3,
+          "description": "由已校验的 L1 分簇 hw_summary 按确定性规则生成，每条必须标明 cluster；status!=ok 或带 quirk 的指标不得据此触发告警。",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["severity", "source", "message"],
+            "properties": {
+              "severity": { "enum": ["info", "warning"] },
+              "source": { "enum": ["hw_summary", "timing", "compilation", "frequency"] },
+              "cluster": { "type": ["string", "null"] },
+              "message": { "type": "string", "maxLength": 500 }
+            }
+          }
+        },
+        "trace_included": {
+          "type": "boolean",
+          "description": "恒为 false：L4 trace 不进 L2 report，也不进 Manager。"
+        }
+      }
+    },
+    "available_logs": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stage", "stream", "size_bytes", "truncated"],
+        "properties": {
+          "stage": { "enum": ["build", "smoke", "measure", "observe"] },
+          "stream": { "enum": ["stdout", "stderr", "combined"] },
+          "size_bytes": { "type": "integer", "minimum": 0 },
+          "truncated": { "type": "boolean" }
+        }
+      }
+    },
+    "redacted": {
+      "type": "boolean",
+      "description": "true 时 worst_samples / shape / seed / 原始日志已按隐藏用例规则清空。"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "performance": { "type": "object" } }, "required": ["performance"] },
+      "then": {
+        "properties": {
+          "performance": {
+            "properties": {
+              "trace_included": { "const": false }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

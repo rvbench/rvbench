@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rvbench:job-result:1.0.0",
+  "title": "rvbench JobResult (L1 result)",
+  "description": "四级反馈架构的 L1：不可变存证与客观成绩。每次 attempt 一行，历史 attempt 绝不被覆盖。所有延迟统计统一字段名 median（不存在 p50 别名）；所有可缺席的硬件字段走字段级 status/reason/value:null 协议，严禁用 0 冒充不可测。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "attempt_id",
+    "attempt_seq",
+    "lineage",
+    "verdict",
+    "replay_spec",
+    "environment_fingerprint",
+    "metrics",
+    "refs",
+    "timestamps"
+  ],
+  "properties": {
+    "schema_version": { "const": "rvbench-result/1.0" },
+    "job_id": { "type": "string", "format": "uuid" },
+    "attempt_id": { "type": "string", "format": "uuid" },
+    "attempt_seq": { "type": "integer", "minimum": 1 },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parent_job_id", "replayed_from", "replay_mode", "suite_run_id"],
+      "properties": {
+        "parent_job_id": { "type": ["string", "null"], "format": "uuid" },
+        "replayed_from": { "type": ["string", "null"], "format": "uuid" },
+        "replay_mode": {
+          "type": ["string", "null"],
+          "enum": ["exact", "latest_runtime", "cross_board", null]
+        },
+        "suite_run_id": { "type": ["string", "null"] }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "failure_stage",
+        "failure_code",
+        "formal",
+        "leaderboard_eligible",
+        "ineligible_reasons"
+      ],
+      "properties": {
+        "state": {
+          "enum": ["queued", "running", "done", "failed", "timeout", "canceled"]
+        },
+        "failure_stage": {
+          "type": ["string", "null"],
+          "enum": ["build", "validate", "smoke", "measure", "observe", null]
+        },
+        "failure_code": { "type": ["string", "null"] },
+        "formal": { "type": "boolean" },
+        "leaderboard_eligible": { "type": "boolean" },
+        "ineligible_reasons": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "replay_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_sha256", "source", "workload", "execution"],
+      "properties": {
+        "request_sha256": { "$ref": "#/$defs/sha256" },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sha256", "size_bytes", "source_kind", "entry"],
+          "properties": {
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "size_bytes": { "type": "integer", "minimum": 0 },
+            "source_kind": { "enum": ["c", "python", "triton", "mlir"] },
+            "entry": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
+          }
+        },
+        "workload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "shape", "dtype", "seed"],
+          "properties": {
+            "op": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}$" },
+            "shape": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": { "type": "integer", "minimum": 1 }
+            },
+            "dtype": { "enum": ["float32", "float16"] },
+            "seed": { "type": "integer", "minimum": 0 },
+            "suite": { "type": ["string", "null"] },
+            "case": { "type": ["string", "null"] },
+            "redacted": { "type": "boolean" }
+          }
+        },
+        "execution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "warmup", "repetitions", "timeout_secs"],
+          "properties": {
+            "kind": { "enum": ["func", "correctness", "performance"] },
+            "warmup": { "type": "integer", "minimum": 0, "maximum": 1000 },
+            "repetitions": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "timeout_secs": { "type": "integer", "minimum": 1, "maximum": 1800 },
+            "requested_threads": { "type": ["integer", "null"], "minimum": 1, "maximum": 8 },
+            "granted_threads": { "type": ["integer", "null"], "minimum": 1, "maximum": 8 },
+            "roi_trace": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "environment_fingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["backend", "board_id", "worker_id", "instance_id", "runtime"],
+      "properties": {
+        "backend": { "type": "string", "minLength": 1 },
+        "board_id": { "type": "string", "minLength": 1 },
+        "worker_id": { "type": "string", "minLength": 1 },
+        "instance_id": { "type": "string", "format": "uuid" },
+        "context": { "type": ["string", "null"] },
+        "kernel": { "type": ["string", "null"] },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version"],
+          "properties": {
+            "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+            "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+            "status": { "type": ["string", "null"], "enum": ["stable", "dev", null] }
+          }
+        },
+        "env_id": { "type": ["string", "null"] },
+        "harness_sha256": { "type": ["string", "null"] },
+        "toolchain_fingerprint": { "type": ["string", "null"] },
+        "timing_profile": { "type": ["string", "null"] },
+        "hw_spec": { "type": ["string", "null"] },
+        "hw_privilege": { "type": ["string", "null"], "enum": ["root", "user", null] },
+        "hw_roi_gated": { "type": ["boolean", "null"] },
+        "execution_backend": {
+          "type": ["string", "null"],
+          "enum": ["silicon", "simulator", "qemu", null],
+          "description": "ROADMAP R-1 预留位：本 PLAN 只展示，不实现完整指纹。"
+        },
+        "soc": { "type": ["string", "null"] },
+        "isa": { "type": ["string", "null"] },
+        "vlen_bits": { "type": ["integer", "null"], "minimum": 0 },
+        "cpufreq_governor": { "type": ["string", "null"] }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["correct", "candidate_ms", "hw_summary", "phase_timings_s"],
+      "properties": {
+        "correct": { "type": ["boolean", "null"] },
+        "atol": { "type": ["number", "null"], "minimum": 0 },
+        "rtol": { "type": ["number", "null"], "minimum": 0 },
+        "max_abs_error": { "type": ["number", "null"], "minimum": 0 },
+        "max_rel_error": { "type": ["number", "null"], "minimum": 0 },
+        "output_sha256": { "type": ["string", "null"] },
+        "checksum": { "type": ["number", "null"] },
+        "candidate_ms": { "$ref": "#/$defs/latency" },
+        "reference_ms": {
+          "description": "Pass 1 跳过 reference（RVBENCH_SKIP_REFERENCE=1）时整块为 null，而不是 median=0。",
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/reference_latency" }]
+        },
+        "speedup": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "phase_timings_s": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["queue_wait", "build", "smoke", "measure_pure", "observe_log_trace"],
+          "properties": {
+            "queue_wait": { "type": "number", "minimum": 0 },
+            "build": { "type": "number", "minimum": 0 },
+            "smoke": { "type": "number", "minimum": 0 },
+            "measure_pure": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Pass 1（RVBENCH_SKIP_REFERENCE=1）纯性能测速的墙钟。"
+            },
+            "observe_log_trace": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Pass 2 观测遍（log + 按需 ROI trace）的墙钟。"
+            }
+          }
+        },
+        "hw_summary": { "$ref": "#/$defs/hw_summary" }
+      }
+    },
+    "refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_available",
+        "log_stages",
+        "trace_recorded_on_worker",
+        "trace_profile"
+      ],
+      "properties": {
+        "report_available": { "type": "boolean" },
+        "log_stages": {
+          "type": "array",
+          "items": { "enum": ["build", "smoke", "measure", "observe"] },
+          "uniqueItems": true
+        },
+        "trace_recorded_on_worker": { "type": "boolean" },
+        "trace_profile": { "enum": ["none", "pmu", "compiler", "deep"] },
+        "compile_manifest_sha256": { "type": ["string", "null"] }
+      }
+    },
+    "timestamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["submitted_at", "started_at", "finished_at"],
+      "properties": {
+        "submitted_at": { "type": "string" },
+        "started_at": { "type": ["string", "null"] },
+        "finished_at": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^([a-f0-9]{64})?$" },
+    "latency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["median", "samples"],
+      "description": "权威延迟统计。median 是唯一规范名；min/max/mean/p95/cv 与 samples 同源。",
+      "properties": {
+        "median": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "min": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "max": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "mean": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "p95": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "cv": { "type": ["number", "null"], "minimum": 0 },
+        "samples": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "reference_latency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "median"],
+      "description": "Pass 1 跳过 reference 时 reference 为 null、median 为 null，不得用 0 填充。",
+      "properties": {
+        "reference": { "type": ["string", "null"] },
+        "median": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "samples": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "stability": {
+      "enum": ["stable", "warning", "unstable"],
+      "description": "三态稳定性：stable < warning_cv，warning 在 [warning_cv, unstable_cv)，unstable > unstable_cv。"
+    },
+    "stability_thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["warning_cv", "unstable_cv"],
+      "properties": {
+        "warning_cv": { "type": "number", "minimum": 0 },
+        "unstable_cv": { "type": "number", "minimum": 0 }
+      }
+    },
+    "hw_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "value", "reason"],
+      "description": "字段级缺席协议：status=ok 才允许 value 非 null；unavailable/unsupported 必须把 value 置 null 并给 reason。",
+      "properties": {
+        "status": { "enum": ["ok", "unavailable", "unsupported"] },
+        "value": { "type": ["number", "null"] },
+        "reason": { "type": ["string", "null"] },
+        "quirk": {
+          "type": ["string", "null"],
+          "description": "机器可读的坑点码，如 always_zero_on_a100 / semantic_inverted / non_standard_counting。带 quirk 的指标严禁触发通用阈值告警。"
+        },
+        "semantic_note": { "type": ["string", "null"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+          "then": { "properties": { "value": { "type": "number" } } }
+        },
+        {
+          "if": {
+            "properties": { "status": { "enum": ["unavailable", "unsupported"] } },
+            "required": ["status"]
+          },
+          "then": { "properties": { "value": { "type": "null" } } }
+        }
+      ]
+    },
+    "physical_cluster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "cpus"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9-]*-[0-9]+$" },
+        "cpus": { "type": "string", "pattern": "^[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$" }
+      }
+    },
+    "cluster_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["core_arch", "cpus", "physical_clusters", "stability", "metrics"],
+      "properties": {
+        "core_arch": { "type": "string", "minLength": 1 },
+        "cpus": { "type": "string", "minLength": 1 },
+        "physical_clusters": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/physical_cluster" }
+        },
+        "stability": { "$ref": "#/$defs/stability" },
+        "cv_max": { "type": ["number", "null"], "minimum": 0 },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/hw_metric" }
+        }
+      }
+    },
+    "hw_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["captured", "primary_cluster", "stability_thresholds", "by_cluster"],
+      "properties": {
+        "captured": {
+          "type": "boolean",
+          "description": "false 表示本次没有采 trace（trace_profile=none 或未满足 ROI 门控）。"
+        },
+        "primary_cluster": { "type": ["string", "null"] },
+        "stability_thresholds": { "$ref": "#/$defs/stability_thresholds" },
+        "roi_gated": { "type": ["boolean", "null"] },
+        "roi_window_ms": { "type": ["number", "null"], "minimum": 0 },
+        "privilege": { "type": ["string", "null"], "enum": ["root", "user", null] },
+        "degradation_reason": { "type": ["string", "null"] },
+        "by_cluster": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/cluster_metrics" },
+          "description": "严格按簇分栏。禁止把不同簇合并成一组标量（A100 与 X100 的 IPC/L1D 不可比）。"
+        }
+      }
+    }
+  }
+}

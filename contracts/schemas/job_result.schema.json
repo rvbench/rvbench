@@ -90,16 +90,43 @@
             "op": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}$" },
             "shape": {
               "type": "array",
-              "minItems": 1,
               "maxItems": 6,
-              "items": { "type": "integer", "minimum": 1 }
+              "items": { "type": "integer", "minimum": 1 },
+              "description": "非隐藏用例至少 1 维；隐藏用例（redacted=true）必须是空数组，见下方 allOf。"
             },
             "dtype": { "enum": ["float32", "float16"] },
             "seed": { "type": "integer", "minimum": 0 },
             "suite": { "type": ["string", "null"] },
             "case": { "type": ["string", "null"] },
             "redacted": { "type": "boolean" }
-          }
+          },
+          "allOf": [
+            {
+              "description": "隐藏用例（redacted=true）不得泄露能反推测试集的形状与种子：shape 必须为空数组、seed 必须为 0、case 必须为 null。L1 仍然保留 op/dtype/suite 这些公开轴，否则评测结果无法归类。",
+              "if": {
+                "properties": { "redacted": { "const": true } },
+                "required": ["redacted"]
+              },
+              "then": {
+                "properties": {
+                  "shape": { "maxItems": 0 },
+                  "seed": { "const": 0 },
+                  "case": { "type": "null" }
+                }
+              }
+            },
+            {
+              "description": "非隐藏用例（redacted 缺省或 false）必须有可复现的形状与种子。",
+              "if": {
+                "properties": { "redacted": { "const": false } }
+              },
+              "then": {
+                "properties": {
+                  "shape": { "minItems": 1 }
+                }
+              }
+            }
+          ]
         },
         "execution": {
           "type": "object",

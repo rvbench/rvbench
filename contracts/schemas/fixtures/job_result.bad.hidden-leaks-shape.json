@@ -1,0 +1,126 @@
+{
+  "schema_version": "rvbench-result/1.0",
+  "job_id": "0193a8c4-1111-7000-8000-000000000011",
+  "attempt_id": "0193a8c4-2222-7000-8000-000000000012",
+  "attempt_seq": 1,
+  "lineage": {
+    "parent_job_id": null,
+    "replayed_from": null,
+    "replay_mode": null,
+    "suite_run_id": "nano-hidden-run-1"
+  },
+  "verdict": {
+    "state": "failed",
+    "failure_stage": "measure",
+    "failure_code": "correctness_mismatch",
+    "formal": true,
+    "leaderboard_eligible": false,
+    "ineligible_reasons": [
+      "correctness_mismatch"
+    ]
+  },
+  "replay_spec": {
+    "request_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "source": {
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size_bytes": 96,
+      "source_kind": "triton",
+      "entry": "candidate"
+    },
+    "workload": {
+      "op": "add",
+      "shape": [
+        4096,
+        1024
+      ],
+      "dtype": "float32",
+      "seed": 20261208,
+      "suite": "nano",
+      "case": "nano.add.H01",
+      "redacted": true
+    },
+    "execution": {
+      "kind": "correctness",
+      "warmup": 0,
+      "repetitions": 1,
+      "timeout_secs": 600,
+      "requested_threads": null,
+      "granted_threads": null,
+      "roi_trace": false
+    }
+  },
+  "environment_fingerprint": {
+    "backend": "k3",
+    "board_id": "K3-1-32G",
+    "worker_id": "rvbench-worker-k3-1",
+    "instance_id": "0193a8c4-3333-7000-8000-000000000013",
+    "context": "a100",
+    "kernel": "6.18.3-generic",
+    "runtime": {
+      "id": "triton",
+      "version": "0.3.1",
+      "status": "dev"
+    },
+    "env_id": "py314-triton-b0#89964314",
+    "harness_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "toolchain_fingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+    "timing_profile": "call.median.exclude_prep.v1",
+    "hw_spec": "hw/2",
+    "hw_privilege": "user",
+    "hw_roi_gated": false,
+    "execution_backend": "silicon",
+    "soc": "spacemit-k3",
+    "isa": "rv64gcv",
+    "vlen_bits": 256,
+    "cpufreq_governor": "performance"
+  },
+  "metrics": {
+    "correct": false,
+    "atol": 1E-05,
+    "rtol": 0.0001,
+    "max_abs_error": 3.5,
+    "max_rel_error": 1.0,
+    "output_sha256": null,
+    "checksum": null,
+    "candidate_ms": {
+      "median": null,
+      "samples": []
+    },
+    "reference_ms": null,
+    "speedup": null,
+    "phase_timings_s": {
+      "queue_wait": 0.05,
+      "build": 0.3,
+      "smoke": 0.0,
+      "measure_pure": 0.0,
+      "observe_log_trace": 0.0
+    },
+    "hw_summary": {
+      "captured": false,
+      "primary_cluster": null,
+      "stability_thresholds": {
+        "warning_cv": 0.05,
+        "unstable_cv": 0.1
+      },
+      "roi_gated": null,
+      "roi_window_ms": null,
+      "privilege": null,
+      "degradation_reason": "correctness_failed_before_measure",
+      "by_cluster": {}
+    }
+  },
+  "refs": {
+    "report_available": true,
+    "log_stages": [
+      "build"
+    ],
+    "trace_recorded_on_worker": false,
+    "trace_profile": "none",
+    "compile_manifest_sha256": null
+  },
+  "timestamps": {
+    "submitted_at": "2026-12-08T09:00:00Z",
+    "started_at": "2026-12-08T09:00:01Z",
+    "finished_at": "2026-12-08T09:00:09Z"
+  }
+}

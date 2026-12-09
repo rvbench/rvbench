@@ -29,6 +29,9 @@ EXPECTED = {
     "job_result.schema.json": "urn:rvbench:job-result:1.0.0",
     "job_report.schema.json": "urn:rvbench:job-report:1.0.0",
     "trace_manifest.schema.json": "urn:rvbench:trace-manifest:1.0.0",
+    # M5-5：eval_results 是 SuiteRun 聚合的落盘形状，与 L1 JobResult 对齐后
+    # 必须一起过元校验，否则 attempt 上的血缘/口径字段没有任何门禁。
+    "eval_results.schema.json": "urn:rvbench:eval-results:1.1.0",
 }
 
 # 正反例文件名的 schema 前缀 → schema 文件
@@ -36,6 +39,7 @@ BY_PREFIX = {
     "job_result.": "job_result.schema.json",
     "job_report.": "job_report.schema.json",
     "trace_manifest.": "trace_manifest.schema.json",
+    "eval_results.": "eval_results.schema.json",
 }
 
 
@@ -97,6 +101,19 @@ def main() -> int:
     for needle in ("roi_gated", "roi_window_ms", "privilege", "contains_user_code"):
         if needle not in trace_text:
             fail(f"trace_manifest.schema.json: 缺少 {needle}")
+            errors += 1
+
+    # M5-5：eval_results 的 attempt 必须能带上 L1 的血缘与硬件口径。
+    # 缺了这两个 $defs，SuiteRun 聚合出来的数字就没有可比性依据。
+    eval_text = (SCHEMAS / "eval_results.schema.json").read_text(encoding="utf-8")
+    for needle, why in [
+        ("lineage", "attempt 必须能投影 L1 的 lineage（区分新作业与复测）"),
+        ("measurement_context", "attempt 必须能投影 L1 的硬件口径（跨口径 median 不可比）"),
+        ("hw_roi_gated", "口径三件套之一；实测全进程计数 vs ROI 门控的 IPC 差 6–7 倍"),
+        ("replay_mode", "回放语义必须落盘，否则复测与新作业无法区分"),
+    ]:
+        if needle not in eval_text:
+            fail(f"eval_results.schema.json: {why}（缺 {needle}）")
             errors += 1
 
     # 正反例

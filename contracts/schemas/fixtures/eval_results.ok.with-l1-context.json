@@ -110,7 +110,7 @@
             "suite_run_id": "hello-world-run-1"
           },
           "measurement_context": {
-            "hw_spec": "hw/1.5",
+            "hw_spec": "hw/2",
             "hw_privilege": "user",
             "hw_roi_gated": false,
             "roi_window_ms": null,
@@ -240,7 +240,7 @@
             "suite_run_id": "hello-world-run-1"
           },
           "measurement_context": {
-            "hw_spec": "hw/1.5",
+            "hw_spec": "hw/2",
             "hw_privilege": "user",
             "hw_roi_gated": true,
             "roi_window_ms": 0.118,

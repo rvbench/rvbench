@@ -159,7 +159,7 @@ pub fn build_bundle(
         fs::write(&destination, content)?;
         manifest.push(json!({"path":relative,"source":label,"sha256":sha256(content.as_bytes()),"bytes":content.len()}));
     }
-    let value = json!({"backends":["k3","k1"],"protocol_version":"1.0.0","control_plane":"rust","target":"riscv64gc-unknown-linux-gnu","manager_included":manager_root.is_some(),"files":manifest});
+    let value = json!({"backends":["k3","k1"],"protocol_version":"v0.1.0-alpha.0","control_plane":"rust","target":"riscv64gc-unknown-linux-gnu","manager_included":manager_root.is_some(),"files":manifest});
     rvbench_cli::files::atomic_json(&output.join("manifest.json"), &value)?;
     Ok(value)
 }

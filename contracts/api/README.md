@@ -4,7 +4,8 @@
 
 | 文件 | 地位 |
 |---|---|
-| `openapi.json` | 唯一正本 `rvbench-worker-core/crates/worker-contract/openapi.json`（OpenAPI 3.1.0，`info.version` = `1.5.0`）的只读镜像，无 `paths` |
+| `openapi.json` | 唯一正本 `rvbench-worker-core/crates/worker-contract/openapi.json`（OpenAPI 3.1.0，`info.version` = `v0.1.0-alpha.0`）的只读镜像，无 `paths`（`WorkerRegistration.protocol_version` 仅允许 `v0.1.0-alpha.0`） |
+| `worker-openapi.yaml` | 唯一正本 `rvbench-worker-core/crates/worker-contract/worker-openapi.yaml`（OpenAPI 3.1.0，`v0.1.0-alpha.0`）的只读镜像，定义 Worker 14 条业务/反馈/可观测 HTTP 路由（不含 `/flags/*` 与 `/ui`） |
 
 > **正本归属（alpha 冻结拍板 U1，2026-12-14）**：
 > 控制面 wire 合同的唯一正本（SSOT）为 `rvbench-worker-core/crates/worker-contract/openapi.json`。本目录下的 `openapi.json` 与 `rvbench-cli/contracts/api/openapi.json` 均为单向同步的只读镜像，禁止在本仓或 CLI 仓直接手改。
